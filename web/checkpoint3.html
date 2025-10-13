@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graphics Viewer</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <style>
+    body { background: #f8f9fa; }
+    .container { margin-left: 2em; margin-right: 0; margin-top: 40px; max-width: none; }
+    img { border: 1px solid #ccc; margin-top: 20px; display: block; }
+    #imageContainer > div { flex: 1 1 0; }
+    .form-select { max-width: 350px; display: inline-block; }
+    #viewImagesBtn { width: auto; min-width: 0; }
+    </style>
+</head>
+<body>
+<div class="container">
+                <div class="row mb-4">
+                    <div class="col-md-6 text-start">
+                        <h2 class="mb-0">Graphics Viewer</h2>
+                    </div>
+                    <!-- Removed Second Image header -->
+                </div>
+            <form id="selectorForm">
+                    <div class="row">
+                        <div class="d-flex flex-row align-items-start" style="gap: 2em;">
+                            <div class="card border-primary mb-3" style="max-width: 400px;">
+                                <div class="card-body p-3">
+                                    <div class="d-flex flex-row align-items-center mb-3" style="gap: 1em; flex-wrap: wrap;">
+                                        <div>
+                                            <label for="model" class="form-label"><strong>Model</strong></label>
+                                            <select id="model" class="form-select"></select>
+                                        </div>
+                                        <div>
+                                            <label for="date" class="form-label"><strong>Date</strong></label>
+                                            <select id="date" class="form-select"></select>
+                                        </div>
+                                        <div>
+                                            <label for="domain" class="form-label"><strong>Domain</strong></label>
+                                            <select id="domain" class="form-select"></select>
+                                        </div>
+                                        <div>
+                                            <label for="image" class="form-label"><strong>Image</strong></label>
+                                            <select id="image" class="form-select"></select>
+                                        </div>
+                                    </div>
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" id="viewLoop" />
+                                        <label class="form-check-label" for="viewLoop"><strong>View Loop</strong></label>
+                                    </div>
+                                    <div id="loopControls" style="display:none; margin-bottom:1em;">
+                                        <button type="button" class="btn btn-secondary btn-sm" id="playLoop">Play</button>
+                                        <button type="button" class="btn btn-secondary btn-sm" id="pauseLoop">Pause</button>
+                                    </div>
+                                    <button type="button" class="btn btn-primary w-100 mt-2" id="viewImageBtn1">View Image</button>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-row align-items-start" style="gap: 0.5em;">
+                                <button type="button" class="btn btn-outline-secondary btn-sm mb-2" id="addSecondImage">+</button>
+                                <div id="secondSelectors" style="display:none;">
+                                    <div class="card border-primary mb-3" style="max-width: 400px; margin-top: 0.5em;">
+                                        <div class="card-body p-3" id="secondSelectorForm">
+                                            <div class="d-flex flex-row align-items-center mb-3" style="gap: 1em; flex-wrap: wrap;">
+                                                <div>
+                                                    <label for="model2" class="form-label"><strong>Model</strong></label>
+                                                    <select id="model2" class="form-select"></select>
+                                                </div>
+                                                <div>
+                                                    <label for="date2" class="form-label"><strong>Date</strong></label>
+                                                    <select id="date2" class="form-select"></select>
+                                                </div>
+                                                <div>
+                                                    <label for="domain2" class="form-label"><strong>Domain</strong></label>
+                                                    <select id="domain2" class="form-select"></select>
+                                                </div>
+                                                <div>
+                                                    <label for="image2" class="form-label"><strong>Image</strong></label>
+                                                    <select id="image2" class="form-select"></select>
+                                                </div>
+                                            </div>
+                                            <div class="form-check mb-3">
+                                                <input class="form-check-input" type="checkbox" id="viewLoop2" />
+                                                <label class="form-check-label" for="viewLoop2"><strong>View Loop</strong></label>
+                                            </div>
+                                            <div id="loopControls2" style="display:none; margin-bottom:1em;">
+                                                <button type="button" class="btn btn-secondary btn-sm" id="playLoop2">Play</button>
+                                                <button type="button" class="btn btn-secondary btn-sm" id="pauseLoop2">Pause</button>
+                                            </div>
+                                            <button type="button" class="btn btn-primary w-100 mt-2" id="viewImageBtn2">View Image</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <!-- Moved 'View Images' button above for alignment -->
+            </form>
+            <div id="imageContainer" class="d-flex flex-row gap-3">
+                <div id="imageContainer1" style="flex:1;"></div>
+                <div id="imageContainer2" style="flex:1;"></div>
+            </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+let loopInterval = null;
+let loopImages = [];
+let loopIndex = 0;
+let loopInterval2 = null;
+let loopImages2 = [];
+let loopIndex2 = 0;
+document.addEventListener('DOMContentLoaded', function() {
+
+    async function fetchOptions(url) {
+        try {
+            const res = await fetch(url);
+            if (!res.ok) {
+                console.error('Fetch failed:', url, res.status);
+                return [];
+            }
+            const data = await res.json();
+            console.log('Fetched', url, data);
+            return data;
+        } catch (err) {
+            console.error('Fetch error:', url, err);
+            return [];
+        }
+    }
+    // Populate selectors on page load
+    updateModels();
+    document.getElementById('addSecondImage').addEventListener('click', () => {
+        document.getElementById('secondSelectors').style.display = '';
+        updateModels2();
+    });
+
+    async function updateModels2() {
+        const models = await fetchOptions('/api/models');
+        const modelSel = document.getElementById('model2');
+        modelSel.innerHTML = models.map(m => `<option value="${m}">${m}</option>`).join('');
+        if (models.length) updateDates2();
+    }
+
+    async function updateDates2() {
+        const model = document.getElementById('model2').value;
+        let dates = await fetchOptions(`/api/dates/${model}`);
+        dates = dates.reverse();
+        const dateSel = document.getElementById('date2');
+        dateSel.innerHTML = dates.map(d => `<option value="${d}">${d}</option>`).join('');
+        if (dates.length) {
+            dateSel.selectedIndex = 0;
+            updateDomains2();
+        }
+    }
+
+    async function updateDomains2() {
+        const model = document.getElementById('model2').value;
+        const date = document.getElementById('date2').value;
+        let domains = await fetchOptions(`/api/domains/${model}/${date}`);
+        const desiredOrder = ["full", "NW", "NC", "NE", "SW", "SC", "SE"];
+        let orderedDomains = [];
+        let domainSet = new Set(domains);
+        for (const d of desiredOrder) {
+            if (domainSet.has(d)) {
+                orderedDomains.push(d);
+            }
+        }
+        for (const d of domains) {
+            if (!desiredOrder.includes(d)) {
+                orderedDomains.push(d);
+            }
+        }
+        const domainSel = document.getElementById('domain2');
+        domainSel.innerHTML = orderedDomains.map(dom => `<option value="${dom}">${dom}</option>`).join('');
+        if (orderedDomains.length) updateImages2();
+    }
+
+    async function updateImages2() {
+        const model = document.getElementById('model2').value;
+        const date = document.getElementById('date2').value;
+        const domain = document.getElementById('domain2').value;
+        const images = await fetchOptions(`/api/images/${model}/${date}/${domain}`);
+        const imageSel = document.getElementById('image2');
+        imageSel.innerHTML = images.map(img => `<option value="${img}">${img}</option>`).join('');
+    }
+
+    document.getElementById('model2').addEventListener('change', updateDates2);
+    document.getElementById('date2').addEventListener('change', updateDomains2);
+    document.getElementById('domain2').addEventListener('change', updateImages2);
+    document.getElementById('model').addEventListener('change', async () => {
+        await updateDates();
+        updateImageOrLoop1();
+    });
+    document.getElementById('date').addEventListener('change', async () => {
+        await updateDomains();
+        updateImageOrLoop1();
+    });
+    document.getElementById('domain').addEventListener('change', async () => {
+        await updateImages();
+        updateImageOrLoop1();
+    });
+    document.getElementById('image').addEventListener('change', updateImageOrLoop1);
+    document.getElementById('viewLoop').addEventListener('change', updateImageOrLoop1);
+    document.getElementById('model2').addEventListener('change', async () => {
+        await updateDates2();
+        updateImageOrLoop2();
+    });
+    document.getElementById('date2').addEventListener('change', async () => {
+        await updateDomains2();
+        updateImageOrLoop2();
+    });
+    document.getElementById('domain2').addEventListener('change', async () => {
+        await updateImages2();
+        updateImageOrLoop2();
+    });
+    document.getElementById('image2').addEventListener('change', updateImageOrLoop2);
+    document.getElementById('viewLoop2').addEventListener('change', updateImageOrLoop2);
+    async function updateImageOrLoop1() {
+        const model1 = document.getElementById('model').value;
+        const date1 = document.getElementById('date').value;
+        const domain1 = document.getElementById('domain').value;
+        const image1 = document.getElementById('image').value;
+        const viewLoop1 = document.getElementById('viewLoop').checked;
+        if (!(model1 && date1 && domain1 && image1)) {
+            document.getElementById('imageContainer1').innerHTML = '';
+            return;
+        }
+        if (viewLoop1) {
+            // Stop any running loop
+            if (loopInterval) {
+                clearInterval(loopInterval);
+                loopInterval = null;
+            }
+            // No sync loop logic
+            document.getElementById('imageContainer1').innerHTML = '<div>Loading...</div>';
+            const images = await fetchOptions(`/api/images/${model1}/${date1}/${domain1}`);
+            const base = getBaseName(image1);
+            loopImages = images.filter(img => getBaseName(img) === base).sort();
+            if (loopImages.length) {
+                let loadedCount = 0;
+                let loadedImages = [];
+                loopImages.forEach((imgName, idx) => {
+                    const img = new window.Image();
+                    img.onload = () => {
+                        loadedCount++;
+                        loadedImages[idx] = img;
+                        if (loadedCount === loopImages.length) {
+                            loopIndex = 0;
+                            document.getElementById('imageContainer1').innerHTML = '';
+                            loopInterval = setInterval(() => {
+                                document.getElementById('imageContainer1').innerHTML = '';
+                                document.getElementById('imageContainer1').appendChild(loadedImages[loopIndex]);
+                                loopIndex = (loopIndex + 1) % loadedImages.length;
+                            }, 700);
+                        }
+                    };
+                    img.src = `/api/image/${model1}/${date1}/${domain1}/${encodeURIComponent(imgName)}`;
+                });
+            }
+        } else {
+            if (loopInterval) {
+                clearInterval(loopInterval);
+                loopInterval = null;
+            }
+            // No sync loop logic
+            document.getElementById('imageContainer1').innerHTML = `<img src="/api/image/${model1}/${date1}/${domain1}/${encodeURIComponent(image1)}" alt="Image 1">`;
+        }
+    }
+
+    async function updateImageOrLoop2() {
+        const model2 = document.getElementById('model2').value;
+        const date2 = document.getElementById('date2').value;
+        const domain2 = document.getElementById('domain2').value;
+        const image2 = document.getElementById('image2').value;
+        const viewLoop2 = document.getElementById('viewLoop2').checked;
+        if (!(model2 && date2 && domain2 && image2)) {
+            document.getElementById('imageContainer2').innerHTML = '';
+            return;
+        }
+        if (viewLoop2) {
+            // Stop any running loop
+            if (loopInterval2) {
+                clearInterval(loopInterval2);
+                loopInterval2 = null;
+            }
+            // No sync loop logic
+            document.getElementById('imageContainer2').innerHTML = '<div>Loading...</div>';
+            const images2 = await fetchOptions(`/api/images/${model2}/${date2}/${domain2}`);
+            const base2 = getBaseName(image2);
+            loopImages2 = images2.filter(img => getBaseName(img) === base2).sort();
+            if (loopImages2.length) {
+                let loadedCount = 0;
+                let loadedImages = [];
+                loopImages2.forEach((imgName, idx) => {
+                    const img = new window.Image();
+                    img.onload = () => {
+                        loadedCount++;
+                        loadedImages[idx] = img;
+                        if (loadedCount === loopImages2.length) {
+                            loopIndex2 = 0;
+                            document.getElementById('imageContainer2').innerHTML = '';
+                            loopInterval2 = setInterval(() => {
+                                document.getElementById('imageContainer2').innerHTML = '';
+                                document.getElementById('imageContainer2').appendChild(loadedImages[loopIndex2]);
+                                loopIndex2 = (loopIndex2 + 1) % loadedImages.length;
+                            }, 700);
+                        }
+                    };
+                    img.src = `/api/image/${model2}/${date2}/${domain2}/${encodeURIComponent(imgName)}`;
+                });
+            }
+        } else {
+            if (loopInterval2) {
+                clearInterval(loopInterval2);
+                loopInterval2 = null;
+            }
+            // No sync loop logic
+            document.getElementById('imageContainer2').innerHTML = `<img src="/api/image/${model2}/${date2}/${domain2}/${encodeURIComponent(image2)}" alt="Image 2">`;
+        }
+    }
+
+    function getBaseName(imgName) {
+        // Remove fHHH portion (e.g., _f003.png)
+        return imgName.replace(/_f\d{3}\.png$/, "");
+    }
+
+    function showLoopImage(model, date, domain) {
+        if (loopImages.length) {
+            const imgUrl = `/api/image/${model}/${date}/${domain}/${encodeURIComponent(loopImages[loopIndex])}`;
+            document.getElementById('imageContainer1').innerHTML = `<img src="${imgUrl}" alt="Loop Image">`;
+        }
+    }
+
+    document.getElementById('pauseLoop').addEventListener('click', () => {
+        if (loopInterval) {
+            clearInterval(loopInterval);
+            loopInterval = null;
+        }
+        document.getElementById('imageContainer1').innerHTML = '';
+    });
+
+    document.getElementById('viewLoop').addEventListener('change', () => {
+        document.getElementById('loopControls').style.display = document.getElementById('viewLoop').checked ? '' : 'none';
+    });
+
+    document.getElementById('playLoop2').addEventListener('click', () => {
+        updateImageOrLoop2();
+    });
+
+    document.getElementById('pauseLoop2').addEventListener('click', () => {
+        if (loopInterval2) {
+            clearInterval(loopInterval2);
+            loopInterval2 = null;
+        }
+        document.getElementById('imageContainer2').innerHTML = '';
+    });
+
+    document.getElementById('viewLoop2').addEventListener('change', () => {
+        document.getElementById('loopControls2').style.display = document.getElementById('viewLoop2').checked ? '' : 'none';
+    });
+
+    document.getElementById('viewImageBtn1').addEventListener('click', updateImageOrLoop1);
+    document.getElementById('viewImageBtn2').addEventListener('click', updateImageOrLoop2);
+
+});
+</script>
+</body>
+</html>
