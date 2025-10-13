@@ -72,12 +72,28 @@ document.addEventListener('DOMContentLoaded', async function() {
                         <select id="${imageId}" class="form-select"></select>
                     </div>
                 </div>
-                <div style="display:block; margin-bottom:1em;">
+                <div style="display:flex; align-items:center; gap:1em; margin-bottom:1em;">
                     <button type="button" class="btn btn-secondary btn-sm" id="${playId}">Play</button>
                     <button type="button" class="btn btn-secondary btn-sm" id="${pauseId}">Pause</button>
+                    <input type="range" min="0" value="0" id="slider${idx}" style="width:120px;" />
                 </div>
             </div>
         `;
+        // Slider logic
+        const slider = card.querySelector(`#slider${idx}`);
+        slider.addEventListener('input', function() {
+            if (loopInterval) {
+                clearInterval(loopInterval);
+                loopInterval = null;
+            }
+            if (loopImages.length > 0) {
+                loopIndex = Number(slider.value);
+                const imgElem = imgContainer.querySelector('img');
+                if (imgElem) {
+                    imgElem.src = `/api/image/${document.getElementById(modelId).value}/${document.getElementById(dateId).value}/${document.getElementById(domainId).value}/${encodeURIComponent(loopImages[loopIndex])}`;
+                }
+            }
+        });
 
         // Create image container
         const imgContainer = document.createElement('div');
@@ -186,10 +202,14 @@ document.addEventListener('DOMContentLoaded', async function() {
                     imgElem.style.maxWidth = '100%';
                     imgContainer.innerHTML = '';
                     imgContainer.appendChild(imgElem);
+                    // Update slider attributes
+                    slider.max = String(loopImages.length - 1);
+                    slider.value = '0';
                     if (loopInterval) clearInterval(loopInterval);
                     loopInterval = setInterval(() => {
                         loopIndex = (loopIndex + 1) % loadedImages.length;
                         imgElem.src = loadedImages[loopIndex].src;
+                        slider.value = String(loopIndex);
                     }, 500);
                 });
             }
@@ -205,6 +225,7 @@ document.addEventListener('DOMContentLoaded', async function() {
             loopInterval = setInterval(() => {
                 loopIndex = (loopIndex + 1) % loopImages.length;
                 imgElem.src = `/api/image/${document.getElementById(modelId).value}/${document.getElementById(dateId).value}/${document.getElementById(domainId).value}/${encodeURIComponent(loopImages[loopIndex])}`;
+                slider.value = String(loopIndex);
             }, 500);
         });
         document.getElementById(pauseId).addEventListener('click', () => {
