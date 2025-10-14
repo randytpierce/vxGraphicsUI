@@ -8,10 +8,11 @@
     <style>
     body { background: #f8f9fa; }
     .container { margin-left: 2em; margin-right: 0; margin-top: 40px; max-width: none; }
-    img { border: 1px solid #ccc; margin-top: 0; display: block; vertical-align: top; }
+    img { margin-top: 0; display: block; vertical-align: top; }
     #imageContainer > div { flex: 1 1 0; }
     .form-select { max-width: 350px; display: inline-block; }
     #viewImagesBtn { width: auto; min-width: 0; }
+    .thick-border { border-width: 5px !important; border-style: solid !important; }
     </style>
 </head>
 <body>
@@ -37,6 +38,19 @@ document.addEventListener('DOMContentLoaded', async function() {
     // Dynamic selector sets and image loops
     let selectorCount = 0;
     const selectorRow = document.getElementById('selectorRow');
+    // Predefined and random colors
+    const borderColors = [
+        '#1976d2', // blue
+        '#d32f2f', // red
+        '#388e3c'  // green
+    ];
+    function getRandomColor(existing) {
+        let color;
+        do {
+            color = `#${Math.floor(Math.random()*16777215).toString(16).padStart(6,'0')}`;
+        } while (existing.includes(color));
+        return color;
+    }
     // Helper to create a selector set
     function createSelectorSet(idx) {
         // Unique IDs for this set
@@ -47,11 +61,21 @@ document.addEventListener('DOMContentLoaded', async function() {
         const playId = `playLoop${idx}`;
         const pauseId = `pauseLoop${idx}`;
         const containerId = `imageContainer${idx}`;
+        // Pick color
+        let color;
+        if (idx < borderColors.length) {
+            color = borderColors[idx];
+        } else {
+            // Ensure new color is not already used
+            color = getRandomColor(borderColors);
+            borderColors.push(color);
+        }
         // Create selector card
         const card = document.createElement('div');
-        card.className = 'card border-primary mb-3';
+        card.className = 'card thick-border mb-3';
         card.style.maxWidth = '400px';
         card.style.marginTop = '0';
+        card.style.borderColor = color;
         card.innerHTML = `
             <div class="card-body p-3">
                 <div class="d-flex flex-row align-items-center mb-3" style="gap: 1em; flex-wrap: wrap;">
@@ -98,16 +122,18 @@ document.addEventListener('DOMContentLoaded', async function() {
         // Create image container
         const imgContainer = document.createElement('div');
         imgContainer.id = containerId;
-    imgContainer.style.marginTop = '0';
-    imgContainer.style.display = 'flex';
-    imgContainer.style.alignItems = 'flex-start';
+        imgContainer.className = 'thick-border';
+        imgContainer.style.marginTop = '0';
+        imgContainer.style.display = 'flex';
+        imgContainer.style.alignItems = 'flex-start';
+        imgContainer.style.borderColor = color;
 
-    // Create a row container for this set
-    const rowDiv = document.createElement('div');
-    rowDiv.className = 'd-flex flex-row align-items-start gap-3'; // align-items-start ensures top alignment
-    rowDiv.appendChild(card);
-    rowDiv.appendChild(imgContainer);
-    selectorRow.appendChild(rowDiv);
+        // Create a row container for this set
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'd-flex flex-row align-items-start gap-3'; // align-items-start ensures top alignment
+        rowDiv.appendChild(card);
+        rowDiv.appendChild(imgContainer);
+        selectorRow.appendChild(rowDiv);
 
         // State for this set
         let loopInterval = null;
