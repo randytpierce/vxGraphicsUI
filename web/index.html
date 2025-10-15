@@ -26,7 +26,8 @@
         <form id="selectorForm">
             <div id="selectorRow" class="d-flex flex-column gap-3"></div>
         </form>
-    <button type="button" class="btn btn-outline-secondary btn-sm position-fixed" id="addSelectorSet" style="top: 20px; right: 30px; z-index: 1000;">+</button>
+    <button type="button" class="btn btn-outline-danger btn-sm position-fixed" id="removeSelectorSet" style="top: 20px; right: 30px; z-index: 1000;">-</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm position-fixed" id="addSelectorSet" style="top: 20px; right: 70px; z-index: 1000;">+</button>
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
@@ -263,13 +264,40 @@ document.addEventListener('DOMContentLoaded', async function() {
         updateModels();
     }
 
+    // Track selector sets for removal
+    const selectorSets = [];
+
     // Add initial selector set
-    createSelectorSet(selectorCount++);
+    function addSelectorSet() {
+        createSelectorSet(selectorCount++);
+        selectorSets.push(selectorCount - 1);
+        updateRemoveButtonState();
+    }
+    addSelectorSet();
 
     // Add new set on '+' click
     document.getElementById('addSelectorSet').addEventListener('click', () => {
-        createSelectorSet(selectorCount++);
+        addSelectorSet();
     });
+
+    // Remove last selector set on '-' click
+    document.getElementById('removeSelectorSet').addEventListener('click', () => {
+        if (selectorSets.length > 1) {
+            // Remove last rowDiv from selectorRow
+            const selectorRow = document.getElementById('selectorRow');
+            if (selectorRow.lastElementChild) {
+                selectorRow.removeChild(selectorRow.lastElementChild);
+                selectorSets.pop();
+                updateRemoveButtonState();
+            }
+        }
+    });
+
+    // Disable '-' button if only one selector set
+    function updateRemoveButtonState() {
+        const removeBtn = document.getElementById('removeSelectorSet');
+        removeBtn.disabled = selectorSets.length <= 1;
+    }
 }); // <-- Properly close DOMContentLoaded function
 </script>
 </body>
