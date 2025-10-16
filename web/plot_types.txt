@@ -1,0 +1,137 @@
+1ref_1000m:1 km agl reflectivity
+cref_sfc:composite reflectivity
+cref_esbl:ensemble comp reflectivity
+mref_sfc:max 1 km agl reflectivity
+ref_m10:-10C isothermal reflectivity
+ref_maxm10:max 1h -10C isothermal reflectivity
+G113bt_sat:GOES-W water vapor
+G123bt_sat:GOES-E water vapor
+G114bt_sat:GOES-W Infrared
+G124bt_sat:GOES-E Infrared
+cape_sfc:surface CAPE
+cin_sfc:surface CIN
+cape_mx90mb:mixed CAPE
+cape_mu:most unstable CAPE
+cape_mul:most unstable layer CAPE
+li_best:best LI
+lcl_sfc:LCL
+shear_01km:0-1 km shear
+shear_06km:0-6 km shear
+hlcy_sr01:0-1 km helicity, storm motion
+hlcy_sr03:0-3 km helicity, storm motion
+hlcy_mx25:2-5 km max updraft helicity
+hlcy_mn25:2-5 km min updraft helicity
+hlcy_mx02:0-2 km max updraft helicity
+hlcy_mn02:0-2 km min updraft helicity
+hlcy_mx03:0-3 km max updraft helicity
+hlcy_mn03:0-3 km min updraft helicity
+hlcy_esbl:ensemble updraft helicity
+hlcytot_mx25:run total 2-5 km max updraft helicity
+hlcytot_mn25:run total 2-5 km min updraft helicity
+hlcytot_mx02:run total 0-2 km max updraft helicity
+hlcytot_mn02:run total 0-2 km min updraft helicity
+hlcytot_mx03:run total 0-3 km max updraft helicity
+hlcytot_mn03:run total 0-3 km min updraft helicity
+vvort_mx01:0-1 km max vertical vorticity
+vvort_mx02:0-2 km max vertical vorticity
+ltg3_sfc:lightning threat 3
+vig_sfc:max vert int graupel
+wspeed_max:max 10m wind
+wspeed_10m:10m wind
+gust_10m:10m wind gust potential
+wspeed_80m:80m wind
+wchg_80m:1h 80m wind speed change
+wchg_esbl:ensemble 1h 80m wind speed change
+temp_sfc:skin temp
+temp_2m:2m temp
+ptmp_2m:2m potential temp
+temp_2ds:2m temp - skin temp
+dewp_2m:2m dew point
+rh_2m:2m RH
+firewx_sfc:hourly wildfire potential
+pres_msl:mean sea level pressure
+pres_sfc:surface pressure
+pchg_sfc:3h pressure change
+pwtr_sfc:precipitable water
+weasd_sfc:snow water equiv
+1hsnw_sfc:1h snowfall (10-1)
+hvy1hsnw_esbl:ensemble 1h heavy snowfall (10-1)
+acsnw_sfc:total acc snowfall (10-1)
+snod_sfc:snow depth
+acsnod_sfc:acc snow depth (var dens)
+acsnw_esbl:ensemble acc snowfall
+acsnw_esblmn:mean ensemble acc snowfall
+totp_sfc:1h precip
+acp_esbl:ensemble 1h precip
+acp_esblmn:mean ensemble 1h precip
+hvyacp_esbl:ensemble 1h heavy precip
+acpcp_sfc:total acc precip
+totp_esbl:ensemble total acc precip
+totp_esblmn:mean ensemble total acc precip
+ptyp_sfc:precip type
+hail_maxsfc:max 1h hail/graupel diameter (at sfc)
+hailcast_maxsfc:max 1h hail/graupel (at sfc) from HAILCAST
+hail_max:max 1h hail/graupel diameter (entire atmosphere)
+cpofp_sfc:frozen precip percentage
+acfrzr_sfc:total acc freezing rain
+acfrozr_sfc:total acc graupel (sleet)
+slw_sfc:supercooled liquid water
+ssrun_sfc:1h storm surface runoff
+temp_925mb:925mb temp
+temp_850mb:850mb temp
+wspeed_850mb:850mb wind
+rh_850mb:850mb rh
+rh_mean:850-500mb mean rh
+rh_pw:rh with respect to pw
+temp_700mb:700mb temp
+vvel_700mb:700mb vvel
+vvel_mean:mean vvel
+wspeed_mup:max updraft
+wspeed_mdn:max downdraft
+temp_500mb:500mb temp
+vort_500mb:500mb vort
+wspeed_250mb:250mb wind
+vis_sfc:visibility
+visbsn_sfc:visibility incl. blowing snow
+cloudcover_total:total cloud cover
+cloudcover_low:low-level cloud cover
+cloudcover_mid:mid-level cloud cover
+cloudcover_high:high-level cloud cover
+cloudcover_bndylay:(PBL+1km) cloud cover
+cloudbase_ua:cloud base height
+ctop_ua:cloud top height
+ceil_ua:ceiling
+ceilexp_ua:ceiling (experimental)
+ceilexp2_ua:ceiling (experimental 2)
+echotop_sfc:echotop height
+vil_sfc:VIL
+rvil_sfc:RADAR VIL
+flru_sfc:aviation flight rules
+ulwrf_top:outgoing longwave radiation (top of atmosphere)
+uswrf_top:outgoing shortwave radiation (top of atmosphere)
+ulwrf_sfc:upward longwave radiation (surface)
+uswrf_sfc:upward shortwave radiation (surface)
+solar_sfc:incoming shortwave radiation 
+vbdsf_sfc:incoming direct radiation
+vddsf_sfc:incoming diffuse radiation
+lhtfl_sfc:latent heat flux
+shtfl_sfc:sensible heat flux
+hpbl_sfc:PBL height
+soilt_0cm:soil temp at sfc
+soilt_1cm:soil temp at 1cm
+soilt_4cm:soil temp at 4cm
+soilt_10cm:soil temp at 10cm
+soilt_30cm:soil temp at 30cm
+soilt_60cm:soil temp at 60cm
+soilt_1m:soil temp at 1m
+soilt_1.6m:soil temp at 1.6m
+soilt_3m:soil temp at 3m
+soilw_0cm:soil moisture at sfc
+soilw_1cm:soil moisture at 1cm
+soilw_4cm:soil moisture at 4cm
+soilw_10cm:soil moisture at 10cm
+soilw_30cm:soil moisture at 30cm
+soilw_60cm:soil moisture at 60cm
+soilw_1m:soil moisture at 1m
+soilw_1.6m:soil moisture at 1.6m
+soilw_3m:soil moisture at 3m

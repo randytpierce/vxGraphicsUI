@@ -189,7 +189,51 @@ document.addEventListener('DOMContentLoaded', async function() {
                 return frameA - frameB;
             });
             const imageSel = document.getElementById(imageId);
-            imageSel.innerHTML = images.map(img => `<option value="${img}">${img}</option>`).join('');
+            // Clean image names for dropdown
+            const displayNames = Array.from(new Set(images.map(img => {
+                // Remove '_fNNN.png'
+                let base = img.replace(/_f\d{3}\.png$/, "");
+                // Remove domain (between first and second underscore), retain one underscore
+                // Example: 1hsnw_full_sfc -> 1hsnw_sfc
+                const parts = base.split('_');
+                if (parts.length >= 3) {
+                    base = parts[0] + '_' + parts.slice(2).join('_');
+                }
+                return base;
+            })));
+            // Load plot_types.txt mapping if not already loaded
+            if (!window.plotTypeMap) {
+                window.plotTypeMap = {};
+                try {
+                    const resp = await fetch('/web/plot_types.txt');
+                    if (resp.ok) {
+                        const txt = await resp.text();
+                        txt.split('\n').forEach(line => {
+                            const parts = line.split(':');
+                            if (parts.length === 2) {
+                                window.plotTypeMap[parts[0].trim()] = parts[1].trim();
+                            }
+                        });
+                    }
+                } catch {}
+            }
+            imageSel.innerHTML = displayNames
+                .filter(name => {
+                    // Normalize for robust matching
+                    const normName = name.trim().toLowerCase();
+                    return Object.keys(window.plotTypeMap).some(key => key.trim().toLowerCase() === normName);
+                })
+                .map(name => {
+                    const normName = name.trim().toLowerCase();
+                    let label = name;
+                    for (const key in window.plotTypeMap) {
+                        if (key.trim().toLowerCase() === normName) {
+                            label = window.plotTypeMap[key];
+                            break;
+                        }
+                    }
+                    return `<option value="${name}">${label}</option>`;
+                }).join('');
             await updateImageOrLoop();
         }
         async function updateImageOrLoop() {
@@ -207,8 +251,15 @@ document.addEventListener('DOMContentLoaded', async function() {
                 loopInterval = null;
             }
             imgContainer.innerHTML = '<div>Loading...</div>';
-            const base = image.replace(/_f\d{3}\.png$/, "");
-            loopImages = images.filter(img => img.replace(/_f\d{3}\.png$/, "") === base);
+            // Use the same cleaning logic as the dropdown
+            loopImages = images.filter(img => {
+                let base = img.replace(/_f\d{3}\.png$/, "");
+                const parts = base.split('_');
+                if (parts.length >= 3) {
+                    base = parts[0] + '_' + parts.slice(2).join('_');
+                }
+                return base === image;
+            });
             loopImages.sort((a, b) => {
                 const hA = Number(a.match(/_f(\d{3})\.png$/)?.[1] || '0');
                 const hB = Number(b.match(/_f(\d{3})\.png$/)?.[1] || '0');
