@@ -99,7 +99,6 @@ document.addEventListener('DOMContentLoaded', async function() {
                 </div>
                 <div style="display:flex; align-items:center; gap:1em; margin-bottom:1em;">
                     <button type="button" class="btn btn-secondary btn-sm" id="${playId}">Play</button>
-                    <button type="button" class="btn btn-secondary btn-sm" id="${pauseId}">Pause</button>
                     <input type="range" min="0" value="0" id="slider${idx}" style="width:120px;" />
                 </div>
             </div>
@@ -284,18 +283,20 @@ document.addEventListener('DOMContentLoaded', async function() {
         document.getElementById(dateId).addEventListener('change', async () => { await updateDomains(); updateImageOrLoop(); });
         document.getElementById(domainId).addEventListener('change', async () => { await updateImages(); updateImageOrLoop(); });
         document.getElementById(imageId).addEventListener('change', updateImageOrLoop);
-        document.getElementById(playId).addEventListener('click', () => {
-            if (loopInterval) return;
+        const playPauseBtn = document.getElementById(playId);
+        playPauseBtn.textContent = 'Play/Pause';
+        playPauseBtn.addEventListener('click', () => {
             const imgElem = imgContainer.querySelector('img');
             if (!imgElem || loopImages.length === 0) return;
-            loopInterval = setInterval(() => {
-                loopIndex = (loopIndex + 1) % loopImages.length;
-                imgElem.src = `/api/image/${document.getElementById(modelId).value}/${document.getElementById(dateId).value}/${document.getElementById(domainId).value}/${encodeURIComponent(loopImages[loopIndex])}`;
-                slider.value = String(loopIndex);
-            }, 500);
-        });
-        document.getElementById(pauseId).addEventListener('click', () => {
-            if (loopInterval) {
+            if (!loopInterval) {
+                // Start playing
+                loopInterval = setInterval(() => {
+                    loopIndex = (loopIndex + 1) % loopImages.length;
+                    imgElem.src = `/api/image/${document.getElementById(modelId).value}/${document.getElementById(dateId).value}/${document.getElementById(domainId).value}/${encodeURIComponent(loopImages[loopIndex])}`;
+                    slider.value = String(loopIndex);
+                }, 500);
+            } else {
+                // Pause
                 clearInterval(loopInterval);
                 loopInterval = null;
             }
