@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Graphics Viewer</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/interactjs/dist/interact.min.js"></script>
     <style>
     body { background: #f8f9fa; }
     .container { margin-left: 2em; margin-right: 0; margin-top: 40px; max-width: none; }
@@ -74,9 +75,27 @@ document.addEventListener('DOMContentLoaded', async function() {
         // Create selector card
         const card = document.createElement('div');
         card.className = 'card thick-border mb-3';
-    card.style.maxWidth = '360px';
+        card.style.maxWidth = '360px';
         card.style.marginTop = '0';
         card.style.borderColor = color;
+        card.style.position = 'relative';
+        // Enable drag (reposition) with interact.js, but not resize
+        setTimeout(() => {
+            interact(card)
+                .draggable({
+                    inertia: true,
+                    listeners: {
+                        move (event) {
+                            const target = event.target;
+                            const x = (parseFloat(target.getAttribute('data-x')) || 0) + event.dx;
+                            const y = (parseFloat(target.getAttribute('data-y')) || 0) + event.dy;
+                            target.style.transform = `translate(${x}px, ${y}px)`;
+                            target.setAttribute('data-x', x);
+                            target.setAttribute('data-y', y);
+                        }
+                    }
+                });
+        }, 0);
         card.innerHTML = `
             <div class="card-body p-2" style="font-size: 0.9em;">
                 <div class="d-flex flex-row align-items-center mb-2" style="gap: 0.9em; flex-wrap: wrap;">
@@ -128,6 +147,50 @@ document.addEventListener('DOMContentLoaded', async function() {
         imgContainer.style.display = 'flex';
         imgContainer.style.alignItems = 'flex-start';
         imgContainer.style.borderColor = color;
+        imgContainer.style.position = 'relative';
+        imgContainer.style.width = '320px';
+        imgContainer.style.height = '240px';
+        imgContainer.style.overflow = 'auto';
+
+        // Enable drag and resize with interact.js
+        setTimeout(() => {
+            interact(imgContainer)
+                .draggable({
+                    inertia: true,
+                    listeners: {
+                        move (event) {
+                            const target = event.target;
+                            const x = (parseFloat(target.getAttribute('data-x')) || 0) + event.dx;
+                            const y = (parseFloat(target.getAttribute('data-y')) || 0) + event.dy;
+                            target.style.transform = `translate(${x}px, ${y}px)`;
+                            target.setAttribute('data-x', x);
+                            target.setAttribute('data-y', y);
+                        }
+                    }
+                })
+                .resizable({
+                    edges: { left: true, right: true, bottom: true, top: true },
+                    listeners: {
+                        move (event) {
+                            let { x, y } = event.target.dataset;
+                            x = parseFloat(x) || 0;
+                            y = parseFloat(y) || 0;
+                            event.target.style.width = `${event.rect.width}px`;
+                            event.target.style.height = `${event.rect.height}px`;
+                            x += event.deltaRect.left;
+                            y += event.deltaRect.top;
+                            event.target.style.transform = `translate(${x}px, ${y}px)`;
+                            event.target.dataset.x = x;
+                            event.target.dataset.y = y;
+                            event.target.setAttribute('data-user-resized', 'true');
+                        },
+                        end (event) {
+                            // Do nothing, keep the user-selected size
+                        }
+                    },
+                    inertia: true
+                });
+        }, 0);
 
         // Create a row container for this set
         const rowDiv = document.createElement('div');
@@ -265,7 +328,15 @@ document.addEventListener('DOMContentLoaded', async function() {
                     const imgElem = document.createElement('img');
                     imgElem.src = loadedImages[0].src;
                     imgElem.alt = 'Loop Image';
-                    imgElem.style.maxWidth = '100%';
+                    imgElem.style.width = '100%';
+                    imgElem.style.height = '100%';
+                    imgElem.style.objectFit = 'contain';
+                    imgElem.onload = function() {
+                        if (!imgContainer.hasAttribute('data-user-resized')) {
+                            imgContainer.style.width = imgElem.naturalWidth + 'px';
+                            imgContainer.style.height = imgElem.naturalHeight + 'px';
+                        }
+                    };
                     imgContainer.innerHTML = '';
                     imgContainer.appendChild(imgElem);
                     // Update slider attributes
