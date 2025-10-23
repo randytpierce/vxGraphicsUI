@@ -29,6 +29,8 @@
         </form>
     <button type="button" class="btn btn-outline-danger btn-sm position-fixed" id="removeSelectorSet" style="top: 20px; right: 30px; z-index: 1000;">-</button>
     <button type="button" class="btn btn-outline-secondary btn-sm position-fixed" id="addSelectorSet" style="top: 20px; right: 70px; z-index: 1000;">+</button>
+    <button type="button" class="btn btn-outline-primary btn-sm position-fixed" id="menuButton" style="top: 60px; right: 30px; z-index: 1000;">Menu</button>
+    <div id="menuSelectorCard" style="display:none; position:fixed; top:110px; right:30px; z-index:1000; width:370px;"></div>
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
@@ -37,6 +39,163 @@ let loopInterval = null;
 let loopImages = [];
 let loopIndex = 0;
 document.addEventListener('DOMContentLoaded', async function() {
+    // Menu selector card logic
+    function createMenuSelectorCard() {
+        const card = document.createElement('div');
+        card.className = 'card thick-border mb-3';
+        card.style.maxWidth = '360px';
+        card.style.borderColor = '#1976d2';
+        card.style.position = 'relative';
+        card.innerHTML = `
+            <div class="card-body p-2" style="font-size: 0.9em;">
+                <div class="d-flex flex-row align-items-center mb-2" style="gap: 0.9em; flex-wrap: wrap;">
+                    <div>
+                        <label for="menuDate" class="form-label" style="font-size:0.9em;"><strong style="font-size:0.95em;">Date</strong></label>
+                        <select id="menuDate" class="form-select" style="max-width:315px; font-size:0.9em; padding:0.3em 0.7em;"></select>
+                    </div>
+                    <div>
+                        <label for="menuDomain" class="form-label" style="font-size:0.9em;"><strong style="font-size:0.95em;">Domain</strong></label>
+                        <select id="menuDomain" class="form-select" style="max-width:315px; font-size:0.9em; padding:0.3em 0.7em;"></select>
+                    </div>
+                    <div>
+                        <label for="menuImage" class="form-label" style="font-size:0.9em;"><strong style="font-size:0.95em;">Image</strong></label>
+                        <select id="menuImage" class="form-select" style="max-width:315px; font-size:0.9em; padding:0.3em 0.7em;"></select>
+                    </div>
+                </div>
+            </div>
+        `;
+        return card;
+    }
+
+    const menuButton = document.getElementById('menuButton');
+    const menuSelectorCardDiv = document.getElementById('menuSelectorCard');
+    let menuCardVisible = false;
+    let menuCard = null;
+
+    menuButton.addEventListener('click', async function() {
+        if (!menuCard) {
+            menuCard = createMenuSelectorCard();
+            menuSelectorCardDiv.appendChild(menuCard);
+            // Populate selectors using the first model available
+            let models = await fetch('/api/models').then(r => r.json()).catch(() => []);
+            let model = models[0] || '';
+            let dates = await fetch(`/api/dates/${model}`).then(r => r.json()).catch(() => []);
+            dates = dates.reverse();
+            let domains = dates.length ? await fetch(`/api/domains/${model}/${dates[0]}`).then(r => r.json()).catch(() => []) : [];
+            let images = (dates.length && domains.length) ? await fetch(`/api/images/${model}/${dates[0]}/${domains[0]}`).then(r => r.json()).catch(() => []) : [];
+            // Plot type mapping logic
+            if (!window.plotTypeMap || !window.plotTypeOrder) {
+                window.plotTypeMap = {};
+                window.plotTypeOrder = [];
+                try {
+                    const resp = await fetch('/web/plot_types.txt');
+                    if (resp.ok) {
+                        const txt = await resp.text();
+                        txt.split('\n').forEach(line => {
+                            const parts = line.split(':');
+                            if (parts.length === 2) {
+                                const key = parts[0].trim();
+                                window.plotTypeMap[key] = parts[1].trim();
+                                window.plotTypeOrder.push(key);
+                            }
+                        });
+                    }
+                } catch {}
+            }
+            // Clean image names for dropdown
+            const availableNames = new Set(images.map(img => {
+                let base = img.replace(/_f\d{3}\.png$/, "");
+                const parts = base.split('_');
+                if (parts.length >= 3) {
+                    base = parts[0] + '_' + parts.slice(2).join('_');
+                }
+                return base;
+            }));
+            // Only show entries in plot_types.txt order that are available
+            const imageOptions = window.plotTypeOrder
+                .filter(name => availableNames.has(name))
+                .map(name => `<option value=\"${name}\">${window.plotTypeMap[name]}</option>`)
+                .join('');
+            // Fill selectors
+            const dateSel = menuCard.querySelector('#menuDate');
+            dateSel.innerHTML = dates.map(d => `<option value=\"${d}\">${d}</option>`).join('');
+            const domainSel = menuCard.querySelector('#menuDomain');
+            domainSel.innerHTML = domains.map(dom => `<option value=\"${dom}\">${dom}</option>`).join('');
+            const imageSel = menuCard.querySelector('#menuImage');
+            imageSel.innerHTML = imageOptions;
+
+            // Change handlers: update all selector cards and image loops
+            dateSel.addEventListener('change', async function() {
+                let model = models[0] || '';
+                let date = dateSel.value;
+                let domains = await fetch(`/api/domains/${model}/${date}`).then(r => r.json()).catch(() => []);
+                domainSel.innerHTML = domains.map(dom => `<option value=\"${dom}\">${dom}</option>`).join('');
+                let domain = domains[0] || '';
+                let images = domain ? await fetch(`/api/images/${model}/${date}/${domain}`).then(r => r.json()).catch(() => []) : [];
+                // Clean image names for dropdown
+                const availableNames = new Set(images.map(img => {
+                    let base = img.replace(/_f\d{3}\.png$/, "");
+                    const parts = base.split('_');
+                    if (parts.length >= 3) {
+                        base = parts[0] + '_' + parts.slice(2).join('_');
+                    }
+                    return base;
+                }));
+                const imageOptions = window.plotTypeOrder
+                    .filter(name => availableNames.has(name))
+                    .map(name => `<option value=\"${name}\">${window.plotTypeMap[name]}</option>`)
+                    .join('');
+                imageSel.innerHTML = imageOptions;
+                propagateMenuChange(dateSel.value, domainSel.value, imageSel.value, 'date');
+            });
+            domainSel.addEventListener('change', async function() {
+                let model = models[0] || '';
+                let date = dateSel.value;
+                let domain = domainSel.value;
+                let images = await fetch(`/api/images/${model}/${date}/${domain}`).then(r => r.json()).catch(() => []);
+                // Clean image names for dropdown
+                const availableNames = new Set(images.map(img => {
+                    let base = img.replace(/_f\d{3}\.png$/, "");
+                    const parts = base.split('_');
+                    if (parts.length >= 3) {
+                        base = parts[0] + '_' + parts.slice(2).join('_');
+                    }
+                    return base;
+                }));
+                const imageOptions = window.plotTypeOrder
+                    .filter(name => availableNames.has(name))
+                    .map(name => `<option value=\"${name}\">${window.plotTypeMap[name]}</option>`)
+                    .join('');
+                imageSel.innerHTML = imageOptions;
+                propagateMenuChange(dateSel.value, domainSel.value, imageSel.value, 'domain');
+            });
+            imageSel.addEventListener('change', function() {
+                propagateMenuChange(dateSel.value, domainSel.value, imageSel.value, 'image');
+            });
+        }
+        // Toggle visibility
+        if (menuSelectorCardDiv.style.display === 'none' || menuSelectorCardDiv.style.display === '') {
+            menuSelectorCardDiv.style.display = 'block';
+            menuCardVisible = true;
+        } else {
+            menuSelectorCardDiv.style.display = 'none';
+            menuCardVisible = false;
+        }
+    });
+
+    // Propagate changes to all selector cards and image loops
+    function propagateMenuChange(date, domain, image) {
+        // Only update the changed dropdown across all selector cards
+        // Accepts a 'changed' argument: 'date', 'domain', or 'image'
+        var changed = arguments[3];
+        if (changed === 'date') {
+            document.querySelectorAll('[id^="date"]').forEach(sel => { sel.value = date; sel.dispatchEvent(new Event('change')); });
+        } else if (changed === 'domain') {
+            document.querySelectorAll('[id^="domain"]').forEach(sel => { sel.value = domain; sel.dispatchEvent(new Event('change')); });
+        } else if (changed === 'image') {
+            document.querySelectorAll('[id^="image"]').forEach(sel => { sel.value = image; sel.dispatchEvent(new Event('change')); });
+        }
+    }
     // Dynamic selector sets and image loops
     let selectorCount = 0;
     const selectorRow = document.getElementById('selectorRow');
