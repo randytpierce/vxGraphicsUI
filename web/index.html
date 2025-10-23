@@ -62,6 +62,11 @@ document.addEventListener('DOMContentLoaded', async function() {
                         <select id="menuImage" class="form-select" style="max-width:315px; font-size:0.9em; padding:0.3em 0.7em;"></select>
                     </div>
                 </div>
+                <div style="height:0.7em;"></div>
+                <div style="display:flex; align-items:center; gap:0.9em; margin-bottom:0.9em;">
+                    <button type="button" class="btn btn-secondary btn-sm" id="menuPlayPause" style="font-size:0.9em; padding:0.3em 0.7em;">Play/Pause</button>
+                    <input type="range" min="0" value="0" id="menuSlider" style="width:150px;" />
+                </div>
             </div>
         `;
         return card;
@@ -171,6 +176,71 @@ document.addEventListener('DOMContentLoaded', async function() {
             });
             imageSel.addEventListener('change', function() {
                 propagateMenuChange(dateSel.value, domainSel.value, imageSel.value, 'image');
+            });
+            // Add play/pause and slider logic for menu card
+            let menuLoopInterval = null;
+            let menuLoopIndex = 0;
+            const menuPlayPauseBtn = menuCard.querySelector('#menuPlayPause');
+            const menuSlider = menuCard.querySelector('#menuSlider');
+
+            // Helper to get all image containers and their sliders
+            function getAllImageContainersAndSliders() {
+                const containers = Array.from(document.querySelectorAll('[id^="imageContainer"]'));
+                const sliders = Array.from(document.querySelectorAll('input[type="range"][id^="slider"]'));
+                return { containers, sliders };
+            }
+
+            // Function to update menuSlider max to match largest image loop
+            function updateMenuSliderMax() {
+                const { sliders } = getAllImageContainersAndSliders();
+                let max = 0;
+                sliders.forEach(slider => {
+                    const sliderMax = Number(slider.max);
+                    if (sliderMax > max) max = sliderMax;
+                });
+                menuSlider.max = String(max);
+                // If current value is out of bounds, reset to 0
+                if (Number(menuSlider.value) > max) menuSlider.value = '0';
+            }
+
+            // Update menuSlider max whenever selector sets change
+            // Listen for DOM changes in selectorRow
+            const selectorRow = document.getElementById('selectorRow');
+            const observer = new MutationObserver(updateMenuSliderMax);
+            observer.observe(selectorRow, { childList: true, subtree: true });
+
+            // Also update when images are loaded (slider max may change)
+            setInterval(updateMenuSliderMax, 1000);
+
+            menuPlayPauseBtn.addEventListener('click', () => {
+                const { containers, sliders } = getAllImageContainersAndSliders();
+                if (!menuLoopInterval) {
+                    // Start playing all image loops
+                    menuLoopInterval = setInterval(() => {
+                        menuLoopIndex++;
+                        sliders.forEach(slider => {
+                            const max = Number(slider.max);
+                            if (max > 0) {
+                                menuLoopIndex = menuLoopIndex % (max + 1);
+                                slider.value = String(menuLoopIndex);
+                                slider.dispatchEvent(new Event('input'));
+                            }
+                        });
+                    }, 500);
+                } else {
+                    // Pause all
+                    clearInterval(menuLoopInterval);
+                    menuLoopInterval = null;
+                }
+            });
+
+            menuSlider.addEventListener('input', function() {
+                const { sliders } = getAllImageContainersAndSliders();
+                sliders.forEach(slider => {
+                    slider.value = menuSlider.value;
+                    slider.dispatchEvent(new Event('input'));
+                });
+                menuLoopIndex = Number(menuSlider.value);
             });
         }
         // Toggle visibility
