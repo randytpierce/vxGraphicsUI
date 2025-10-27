@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: gslgoviewer
+  namespace: vxingest-dev
+spec:
+  rules:
+    - host: apps-dev.gsd.esrl.noaa.gov
+      http:
+        paths:
+          - path: /vx/formsui
+            pathType: Prefix
+            backend:
+              service:
+                name: gslgoviewer
+                port:
+                  number: 80

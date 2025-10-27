@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gslgoviewer
+  labels:
+    app: gslgoviewer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gslgoviewer
+  template:
+    metadata:
+      labels:
+        app: gslgoviewer
+    spec:
+      containers:
+        - name: gslgoviewer
+          image: ghcr.io/noaa-gsl/gslgoviewer:main
+          imagePullPolicy: Always # We track a long-living tag, so pull new images whenever redeployed
+          ports:
+            - containerPort: 8080
+          env:
+            - name: CREDENTIALS_FILE
+              value: "/run/secrets/CREDENTIALS_FILE"
+            - name: ROOT_PATH
+              value: "/vx/formsui/"
+          volumeMounts:
+            - name: credentials
+              mountPath: /run/secrets/CREDENTIALS_FILE
+              subPath: CREDENTIALS_FILE
+              readOnly: true
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          # readinessProbe:
+          #   httpGet:
+          #     path: /
+          #     port: 8080
+          #   initialDelaySeconds: 5
+          #   periodSeconds: 10
+          # livenessProbe:
+          #   httpGet:
+          #     path: /
+          #     port: 8080
+          #   initialDelaySeconds: 15
+          #   periodSeconds: 20
+      imagePullSecrets:
+        - name: vxingest-ghcr
+      volumes:
+        - name: credentials
+          secret:
+            secretName: credentials-secret
