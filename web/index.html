@@ -123,7 +123,18 @@ document.addEventListener('DOMContentLoaded', async function() {
                 .join('');
             // Fill selectors
             const dateSel = menuCard.querySelector('#menuDate');
-            dateSel.innerHTML = dates.map(d => `<option value=\"${d}\">${d}</option>`).join('');
+                // Format date as MM-DD-YYYY HH
+                function formatDate(val) {
+                    if (val.length === 10) {
+                        const yyyy = val.slice(0,4);
+                        const mm = val.slice(4,6);
+                        const dd = val.slice(6,8);
+                        const hh = val.slice(8,10);
+                        return `${mm}-${dd}-${yyyy} ${hh} UTC`;
+                    }
+                    return val;
+                }
+                dateSel.innerHTML = dates.map(d => `<option value=\"${d}\">${formatDate(d)}</option>`).join('');
             const domainSel = menuCard.querySelector('#menuDomain');
             domainSel.innerHTML = domains.map(dom => `<option value=\"${dom}\">${dom}</option>`).join('');
             const imageSel = menuCard.querySelector('#menuImage');
@@ -454,7 +465,18 @@ document.addEventListener('DOMContentLoaded', async function() {
             let dates = await fetchOptions(`/api/dates/${model}`);
             dates = dates.reverse();
             const dateSel = document.getElementById(dateId);
-            dateSel.innerHTML = dates.map(d => `<option value="${d}">${d}</option>`).join('');
+            // Format date as MM-DD-YYYY HH
+            function formatDate(val) {
+                    if (val.length === 10) {
+                        const yyyy = val.slice(0,4);
+                        const mm = val.slice(4,6);
+                        const dd = val.slice(6,8);
+                        const hh = val.slice(8,10);
+                        return `${mm}-${dd}-${yyyy} ${hh} UTC`;
+                    }
+                    return val;
+            }
+            dateSel.innerHTML = dates.map(d => `<option value="${d}">${formatDate(d)}</option>`).join('');
             if (dates.length) { dateSel.selectedIndex = 0; await updateDomains(); }
         }
         async function updateDomains() {
