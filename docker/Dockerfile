@@ -11,7 +11,7 @@ RUN go mod download
 COPY . .
 
 # Build the Go app
-RUN CGO_ENABLED=0 go build -installsuffix 'static' -o gslgoviewer
+RUN CGO_ENABLED=0 go build -installsuffix 'static' -o vxgraphicsui
 
 # Switch to a minimal image for running
 FROM gcr.io/distroless/static-debian12
@@ -22,8 +22,7 @@ WORKDIR /app
 ENV GIN_MODE=release
 
 # Copy the built binary and static/templates
-COPY --from=builder /app/gslgoviewer .
-COPY --from=builder /app/templates ./templates
+COPY --from=builder /app/vxgraphicsui .
 COPY --from=builder /app/static ./static
 
 # Expose the port (default 8080)
@@ -31,5 +30,5 @@ EXPOSE 8080
 
 USER nonroot:nonroot
 
-ENTRYPOINT [ "/app/gslgoviewer" ]
+ENTRYPOINT [ "/app/vxgraphicsui" ]
 
