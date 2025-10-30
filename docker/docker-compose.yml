@@ -1,14 +1,14 @@
 services:
-  gslgoviewer:
+  vxgraphicsui:
     build:
       context: ..
       dockerfile: docker/Dockerfile
-    image: gslgoviewer:latest
+    image: vxgraphicsui:latest
     ports:
       - "8080:8080"
     environment:
       - CREDENTIALS_FILE=/run/secrets/CREDENTIALS_FILE
-      - ROOT_PATH=/vx/formsui/
+      - ROOT_PATH=/vx/graphicsui/
     secrets:
       - CREDENTIALS_FILE
 secrets:

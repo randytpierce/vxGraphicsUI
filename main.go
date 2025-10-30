@@ -27,13 +27,19 @@ func main() {
 	r.GET("/api/images/:model/:date/:domain", getImages)
 	r.GET("/api/image/:model/:date/:domain/:image", serveImage)
 
-	r.Run(":8080")
+	if err := r.Run(":8080"); err != nil {
+		panic(err)
+	}
 }
 
 func getModels(c *gin.Context) {
 	entries, err := os.ReadDir(graphicsRoot)
+	zipPath := filepath.Join(graphicsRoot, "files.zip")
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error":   err.Error(),
+			"zipPath": zipPath,
+		})
 		return
 	}
 	var models []string
@@ -42,7 +48,10 @@ func getModels(c *gin.Context) {
 			models = append(models, e.Name())
 		}
 	}
-	c.JSON(http.StatusOK, models)
+	c.JSON(http.StatusOK, gin.H{
+		"models":  models,
+		"zipPath": zipPath,
+	})
 }
 
 func getDates(c *gin.Context) {
@@ -117,16 +126,22 @@ func getImages(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	defer reader.Close()
+	defer func() {
+		if err := reader.Close(); err != nil {
+			// Log the error since response may have already been sent
+			// Optionally, use a logger instead of printing
+			println("Error closing zip reader:", err.Error())
+		}
+	}()
 	var images []string
 	for _, f := range reader.File {
 		if strings.HasSuffix(f.Name, ".png") {
 			images = append(images, f.Name)
 		}
 	}
-    // Sort images alphabetically
-    sort.Strings(images)
-    c.JSON(http.StatusOK, images)
+	// Sort images alphabetically
+	sort.Strings(images)
+	c.JSON(http.StatusOK, images)
 }
 
 func serveImage(c *gin.Context) {
@@ -140,7 +155,12 @@ func serveImage(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	defer reader.Close()
+	defer func() {
+		if err := reader.Close(); err != nil {
+			// Log the error since response may have already been sent
+			println("Error closing zip reader:", err.Error())
+		}
+	}()
 	for _, f := range reader.File {
 		if f.Name == image {
 			file, err := f.Open()
@@ -148,9 +168,17 @@ func serveImage(c *gin.Context) {
 				c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 				return
 			}
-			defer file.Close()
+			defer func() {
+				if err := file.Close(); err != nil {
+					// Log the error since response may have already been sent
+					println("Error closing image file:", err.Error())
+				}
+			}()
 			c.Header("Content-Type", "image/png")
-			io.Copy(c.Writer, file)
+			if _, err := io.Copy(c.Writer, file); err != nil {
+				c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+				return
+			}
 			return
 		}
 	}
