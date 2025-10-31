@@ -49,7 +49,7 @@ jobs:
         id: meta
         with:
           images: |
-            ghcr.io/noaa-gsl/vxFormsUI
+            ghcr.io/noaa-gsl/vxformsui
           tags: |
             type=ref,event=branch
             type=ref,event=pr
