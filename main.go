@@ -17,6 +17,9 @@ const graphicsRoot = "/data/dmz/graphics"
 func main() {
 	r := gin.Default()
 
+	// Serve static files (for banner, etc.)
+	r.Static("/static", "./static")
+
 	// Serve static frontend
 	r.Static("/web", "./web")
 
@@ -67,9 +70,9 @@ func getDates(c *gin.Context) {
 			dates = append(dates, e.Name())
 		}
 	}
-    // Sort dates in reverse order (most recent first)
-    sort.Sort(sort.Reverse(sort.StringSlice(dates)))
-    c.JSON(http.StatusOK, dates)
+	// Sort dates in reverse order (most recent first)
+	sort.Sort(sort.Reverse(sort.StringSlice(dates)))
+	c.JSON(http.StatusOK, dates)
 }
 
 func getDomains(c *gin.Context) {
