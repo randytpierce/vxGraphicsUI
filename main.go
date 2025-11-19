@@ -22,6 +22,7 @@ func main() {
 
 	// API endpoints
 	r.GET("/api/models", getModels)
+	r.GET("/api/zipPath", getZipPath)
 	r.GET("/api/dates/:model", getDates)
 	r.GET("/api/domains/:model/:date", getDomains)
 	r.GET("/api/images/:model/:date/:domain", getImages)
@@ -34,12 +35,8 @@ func main() {
 
 func getModels(c *gin.Context) {
 	entries, err := os.ReadDir(graphicsRoot)
-	zipPath := filepath.Join(graphicsRoot, "files.zip")
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error":   err.Error(),
-			"zipPath": zipPath,
-		})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 	var models []string
@@ -48,10 +45,12 @@ func getModels(c *gin.Context) {
 			models = append(models, e.Name())
 		}
 	}
-	c.JSON(http.StatusOK, gin.H{
-		"models":  models,
-		"zipPath": zipPath,
-	})
+	c.JSON(http.StatusOK, models)
+}
+
+func getZipPath(c *gin.Context) {
+	zipPath := filepath.Join(graphicsRoot, "files.zip")
+	c.JSON(http.StatusOK, gin.H{"zipPath": zipPath})
 }
 
 func getDates(c *gin.Context) {
