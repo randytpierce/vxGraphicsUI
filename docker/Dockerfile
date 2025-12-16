@@ -24,6 +24,7 @@ ENV GIN_MODE=release
 # Copy the built binary and static/templates
 COPY --from=builder /app/vxgraphicsui .
 COPY --from=builder /app/static ./static
+COPY --from=builder /app/web ./web
 
 # Expose the port (default 8080)
 EXPOSE 8080
