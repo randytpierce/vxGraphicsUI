@@ -53,7 +53,7 @@ On the right side of the page are three buttons:
 
 ![vxGraphicsUI default view](static/img/vxgraphicsui-menu.png)
 
-  This menu does **not** include a Model dropdown. Any changes made in this menu apply to **all open selector cards and image windows**, including loop controls. This allows users to synchronize images and animation loops across multiple windows. This menu can be closed by clicking **"Menu"** again.
+  This menu does **not** include a Model dropdown. Any changes made in this menu apply to **all open selector cards and image windows**, including loop controls. This allows users to synchronize images and animation loops across multiple windows. This menu cannot be repositioned, but can be closed by clicking **"Menu"** again.
 
 ## Independent and Global Behavior
 
